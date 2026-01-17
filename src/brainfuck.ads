@@ -1,32 +1,42 @@
+with Optimizer;
+with BF_Types;
+with Unchecked_Deallocation;
+
 package Brainfuck
   with SPARK_Mode
 is
-   subtype Cell is Integer;
-   type Cell_Array is array (Positive range <>) of Cell;
+   use BF_Types;
 
-   type Instruction_Kind is
-     (Increment, Decrement, ShiftLeft, ShiftRight, Print, Read, Jump);
-   type Instruction (Kind : Instruction_Kind := Increment) is record
+   procedure Parse_BF
+     (Input     : String;
+      Prog      : out Program;
+      Prog_Size : out Natural;
+      Success   : out Boolean)
+   with
+     Pre =>
+       Prog'Length >= Input'Length -- Covers worst case
+       and then Input'Length > 0
+       and then Input'Length /= Positive'Last
+       and then Prog'First = 1;
+
+   type Effect_Access is access Optimizer.Effect;
+
+   procedure Effect_Free is new
+     Unchecked_Deallocation
+       (Object => Optimizer.Effect,
+        Name   => Effect_Access);
+
+   type Optimized_Operation_Kind is (Plain, Compressed);
+   type Optimized_Operation (Kind : Optimized_Operation_Kind := Plain) is
+   record
       case Kind is
-         when Jump =>
-            Where : Positive;
+         when Plain =>
+            Instr : Instruction;
 
-         when others =>
-            null;
+         when Compressed =>
+            Eff : Effect_Access;
       end case;
    end record;
 
-   type Program is array (Positive range <>) of Instruction;
-
-   Parse_Fail : exception;
-
-   procedure Parse_BF
-     (Input : String; Prog : out Program; Prog_Size : out Natural)
-   with
-     Pre               =>
-       Prog'Length >= Input'Length
-       and then Input'Length > 0
-       and then Input'Length /= Positive'Last
-       and then Prog'First = 1, -- Covers worst case
-     Exceptional_Cases => (Parse_Fail => True);
+   type Optimized_Program is array (Positive range <>) of Optimized_Operation;
 end Brainfuck;
