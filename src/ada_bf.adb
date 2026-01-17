@@ -3,11 +3,12 @@ with Brainfuck;
 with Optimizer;
 
 procedure Ada_Bf is
-   E1 : constant Optimizer.Effect := Optimizer.Effect_Of (">+>+");
-   E2 : constant Optimizer.Effect := Optimizer.Effect_Of ("<<<++>--");
-   E3 : constant Optimizer.Effect := Optimizer.Effect_Of ("++-+++");
+   Input : constant String := "+++++[-]";
+   P     : Brainfuck.Program (1 .. Input'Size);
+   S     : Natural;
 begin
-   Ada.Text_IO.Put_Line (E1'Image);
-   Ada.Text_IO.Put_Line (E2'Image);
-   Ada.Text_IO.Put_Line (E3'Image);
+   Brainfuck.Parse_BF ("[+++++[-]]", P, S);
+   if S > 0 then
+      Ada.Text_IO.Put_Line (P (1 .. S)'Image);
+   end if;
 end Ada_Bf;
